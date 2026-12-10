@@ -7,6 +7,9 @@ var PT_SRC={
  vik:{n:'Vikidia',h:'es.vikidia.org',d:'enciclopedia para jóvenes, más fácil'},
  wiki:{n:'Wikipedia',h:'es.wikipedia.org',d:'más completa y a fondo'}
 };
+var PT_WEB='https://manuelmartigi-beep.github.io/Taller-de-Estudio-mmg/';
+// Dentro del enlace de Claude la página no puede conectarse a otras webs: se avisa y se ofrece la web.
+function ptInClaude(){return!!window.claude;}
 var PT_SKIP=/^(referencias|notas|enlaces externos|v[eé]ase tambi[eé]n|bibliograf[ií]a|fuentes|galer[ií]a|notas y referencias|lecturas? recomendadas?|otros proyectos|art[ií]culos relacionados|enlaces)$/i;
 function ptDefSrc(){var p=prof();return p&&/^[12]º ESO$/.test(p.curso)?'vik':'wiki';}
 function pt(){if(!V.pt)V.pt={q:'',src:ptDefSrc(),res:null,alts:[],full:false,msg:'',busy:false};return V.pt;}
@@ -112,7 +115,7 @@ function ptSearch(q,src,opts){
   if(!r.L.length)throw{msg:'No encuentro nada sobre «'+term+'». Prueba con otras palabras, más cortas o más generales (por ejemplo, «fotosíntesis» en vez de «cómo hacen las plantas para comer»).'};
   var pick=opts.title&&r.L.indexOf(opts.title)>=0?opts.title:r.L[0];
   return ptLoad(r.s,opts.title||pick,false).catch(function(e){if(opts.title&&pick!==opts.title)return ptLoad(r.s,pick,false);throw e;}).then(function(res){if(!res)return;P.src=r.s;P.res=res;P.alts=r.L.filter(function(t){return t!==res.title;}).slice(0,6);ptSeen(res);});
- }).catch(function(e){P.res=null;P.alts=[];P.msg=e&&e.msg||'No he podido conectar con '+PT_SRC[src].n+'. Comprueba la conexión y vuelve a probar.';})
+ }).catch(function(e){P.res=null;P.alts=[];P.msg=e&&e.msg||(ptInClaude()?'Dentro de Claude esta sección no puede conectarse con '+PT_SRC[src].n+'. Ábrela desde la web de la app (enlace de arriba).':'No he podido conectar con '+PT_SRC[src].n+'. Comprueba la conexión y vuelve a probar.');})
  .then(function(){P.busy=false;ptRefresh(true);});
 }
 function ptOpen(title,src){
@@ -137,6 +140,7 @@ function ptHtml(){
  var P=pt(),p=prof(),d=D(),h='';
  h+='<div class="row" style="margin-bottom:8px"><button data-a="ptclose" style="flex:none">← Volver a Hoy</button></div>';
  h+='<div class="card hoy"><h2 style="margin-top:0">🔎 Pregunta un tema</h2><p class="muted" style="margin:0 0 10px">Escribe o dicta lo que quieres entender y te traigo la explicación de una enciclopedia libre. No usa IA y funciona en el móvil y en el ordenador (con internet).</p>';
+ if(ptInClaude())h+='<p class="fbk mid" style="margin:0 0 10px;display:block">Ahora tienes la app abierta dentro de Claude, y desde aquí no se puede conectar con Vikidia ni con Wikipedia. Para usar esta sección, abre la app desde su web: <a href="'+PT_WEB+'" target="_blank" rel="noopener noreferrer">'+PT_WEB.replace(/^https:\/\//,'')+' ↗</a> (en el móvil puedes instalarla desde ahí).</p>';
  h+='<input type="search" id="ptIn" aria-label="Tema que quieres buscar" enterkeyhint="search" maxlength="200" placeholder="Por ejemplo: fotosíntesis, Revolución francesa, teorema de Pitágoras…" value="'+esc(P.q)+'" autocomplete="off" style="width:100%">';
  h+='<div class="row" style="margin-top:8px">'+micBtn('ptIn')+'<span class="sp"></span><button class="main" data-a="ptgo"'+(P.busy?' disabled':'')+'>Buscar</button></div>';
  h+='<p style="margin:12px 0 6px"><b>Nivel de la explicación</b></p><div class="row">'+segB('ptsrc','vik','🧒 Más fácil (Vikidia)',P.src==='vik')+segB('ptsrc','wiki','🎓 Más a fondo (Wikipedia)',P.src==='wiki')+'</div>';

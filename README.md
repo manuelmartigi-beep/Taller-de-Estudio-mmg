@@ -14,7 +14,7 @@ Subes tus apuntes (texto, fotos, PDF, Word o dictado) y la app genera resumen, e
 
 ## Abrir y usar
 
-- **Pregunta un tema:** en Hoy, escribe o dicta cualquier tema y la app trae la explicación de Vikidia (más fácil, la que se usa por defecto en 1º y 2º ESO) o de Wikipedia (más a fondo). No usa IA ni necesita clave: solo internet. Puedes leer el artículo completo, escucharlo o guardarlo como apunte.
+- **Pregunta un tema:** en Hoy, escribe o dicta cualquier tema y la app trae la explicación de Vikidia (más fácil, la que se usa por defecto en 1º y 2º ESO) o de Wikipedia (más a fondo). No usa IA ni necesita clave: solo internet. Funciona en la web de GitHub Pages y en la app instalada; dentro de Claude no, porque allí la app no puede conectarse a otras webs. Puedes leer el artículo completo, escucharlo o guardarlo como apunte.
 - **Hacer fotos:** en Apuntes y en «Ejercicio de tu cuaderno», el botón «📷 Hacer foto» abre la cámara; puedes hacer varias páginas seguidas.
 - **Dentro de Claude** (web o app del móvil): la IA funciona sin configurar nada.
 - **Instalada desde GitHub Pages** (móvil u ordenador): la IA necesita una clave propia de la API de Anthropic. La clave se crea en console.anthropic.com, se paga por uso y se pone en *Hoy → Temas varios → Ajustes → Usar la app fuera de Claude*. La clave se guarda solo en ese dispositivo.

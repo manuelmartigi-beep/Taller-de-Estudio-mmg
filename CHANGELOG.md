@@ -6,6 +6,7 @@
 - Leer el artículo completo, escucharlo, ver otros artículos parecidos y tus apuntes relacionados.
 - «Guardar como apunte» para hacer después fichas, resumen o preguntas.
 - Historial de temas buscados y logro «Curiosidad».
+- Dentro del enlace de Claude esta sección avisa de que hay que abrir la app desde su web, porque allí no puede conectarse a Vikidia ni a Wikipedia.
 
 ## Versión 1.02.00 · 10 de diciembre de 2026
 - Nuevo icono de la app: búho con birrete sobre fondo oscuro (también en el móvil al instalarla y en la pestaña del navegador).
