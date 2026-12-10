@@ -1,6 +1,6 @@
 # Taller de Estudio: mmg
 
-**Versión 1.00.00**
+**Versión 1.01.00**
 
 Cuaderno de estudio con IA para ESO y Bachillerato (de 14 años en adelante). Uso personal y familiar.
 
@@ -14,6 +14,7 @@ Subes tus apuntes (texto, fotos, PDF, Word o dictado) y la app genera resumen, e
 
 ## Abrir y usar
 
+- **Hacer fotos:** en Apuntes y en «Ejercicio de tu cuaderno», el botón «📷 Hacer foto» abre la cámara; puedes hacer varias páginas seguidas.
 - **Dentro de Claude** (web o app del móvil): la IA funciona sin configurar nada.
 - **Instalada desde GitHub Pages** (móvil u ordenador): la IA necesita una clave propia de la API de Anthropic. La clave se crea en console.anthropic.com, se paga por uso y se pone en *Hoy → Temas varios → Ajustes → Usar la app fuera de Claude*. La clave se guarda solo en ese dispositivo.
 

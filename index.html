@@ -199,7 +199,7 @@ header{position:relative}header h1{padding-right:104px}
 <script>
 {
 // ================= núcleo =================
-var APP_VER='1.00.00'; // súbelo junto con VERSION de sw.js
+var APP_VER='1.01.00'; // súbelo junto con VERSION de sw.js
 var $=function(id){return document.getElementById(id);};
 function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
@@ -663,13 +663,14 @@ function rApuntes(){
  el.innerHTML=h;
 }
 function addHtml(){
+ if(!V.addF)pkClear('a');
  var d=D(),a=V.addF||(V.addF={sid:V.sf||(d.subj[0]&&d.subj[0].id)||'',tema:'',title:'',kind:'apuntes'});
  var temas={};d.notes.forEach(function(n){if(n.tema)temas[n.tema]=1;});
  var h='<div class="card" id="addCard"><p class="big" style="margin:0 0 8px">Añadir apuntes</p>';
  h+='<div class="row"><label class="lbl"><span>Asignatura</span><select id="aSid">'+d.subj.map(function(s){return'<option value="'+s.id+'"'+(s.id===a.sid?' selected':'')+'>'+esc(s.name)+'</option>';}).join('')+'</select></label><label class="lbl"><span>Tema (opcional)</span><input type="text" id="aTema" list="aTemas" maxlength="60" value="'+esc(a.tema)+'" placeholder="Ej.: Tema 3 · La célula"><datalist id="aTemas">'+Object.keys(temas).map(function(t){return'<option value="'+esc(t)+'">';}).join('')+'</datalist></label></div>';
  h+='<div class="row" style="margin-top:8px"><label class="lbl"><span>Título</span><input type="text" id="aTitle" maxlength="80" value="'+esc(a.title)+'" placeholder="Si lo dejas vacío, lo pone la IA"></label></div>';
  h+='<div class="row" style="margin-top:8px">'+segB('akind','apuntes','Apuntes',a.kind!=='examen')+segB('akind','examen','Examen anterior',a.kind==='examen')+'</div>';
- h+='<p style="margin:12px 0 4px"><b>1 · Sube archivos</b> <span class="muted">(fotos, PDF, Word o texto; puedes elegir varios)</span></p><input type="file" id="aFiles" multiple accept="image/*,.pdf,.docx,.txt,.md,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="Archivos de apuntes"><p class="muted" id="aFilesTxt"></p>';
+ h+='<p style="margin:12px 0 4px"><b>1 · Haz fotos o sube archivos</b> <span class="muted">(una foto por página; también PDF, Word o texto)</span></p>'+picker('a');
  h+='<p style="margin:12px 0 4px"><b>2 · O pega / escribe / dicta el texto</b></p><textarea id="aText" rows="7" placeholder="Pega aquí tus apuntes, o pulsa 🎤 Dictar para ir apuntando mientras escuchas la clase.">'+esc(a.text||'')+'</textarea><div class="row">'+micBtn('aText')+'</div>';
  h+='<p class="muted" style="margin-top:8px">Las fotos y los PDF escaneados los pasa a limpio la IA, incluidos los escritos a mano y las fórmulas. Revisa el resultado: si algo no se lee, aparecerá como [ilegible].</p>';
  h+='<div class="row" style="margin-top:10px"><button class="main" data-a="asave" style="flex:1">Guardar apuntes</button><button data-a="acancel">Cancelar</button></div><div id="aSt" class="fb" style="margin-top:8px"></div></div>';
@@ -702,7 +703,7 @@ function pdfRead(file,o){
 }
 function docxRead(file){return lib('docx').then(function(){return file.arrayBuffer();}).then(function(b){return window.mammoth.extractRawText({arrayBuffer:b});}).then(function(r){return r.value||'';});}
 function aSave(){
- var d=D(),a=V.addF,files=$('aFiles').files?[].slice.call($('aFiles').files):[];
+ var d=D(),a=V.addF,files=PICS.a.map(function(p){return p.f;}).concat(PDOCS);
  a.sid=$('aSid').value;a.tema=$('aTema').value.trim();a.title=$('aTitle').value.trim();a.text=$('aText').value;
  var typed=a.text.trim();
  if(!files.length&&!typed){var m=$('aSt');m.className='fb no';m.textContent='Sube algún archivo o escribe el texto.';return;}
@@ -1703,9 +1704,9 @@ function xHtml(){
  h+='<p class="muted" style="margin:0 0 8px">Haz una foto al ejercicio (y a tu solución, si la tienes) o escríbelo. La IA te dice en qué paso te has equivocado, te guía sin darte la solución o te lo resuelve. Después te pone otros parecidos para practicar.</p>';
  h+='<div class="row"><label class="lbl"><span>Asignatura</span><select id="xSid">'+d.subj.map(function(s){return'<option value="'+s.id+'"'+(s.id===x.sid?' selected':'')+'>'+esc(s.name)+'</option>';}).join('')+'</select></label></div>';
  h+='<p style="margin:10px 0 6px"><b>¿Qué quieres?</b></p><div class="row">'+segB('xmode','corrige','✔ Corrige mi solución',x.mode==='corrige')+segB('xmode','guia','🧭 Guíame paso a paso',x.mode==='guia')+segB('xmode','resuelve','💡 Resuélvemelo',x.mode==='resuelve')+'</div>';
- h+='<p style="margin:10px 0 4px"><b>Fotos</b> <span class="muted">(puedes elegir varias)</span></p><div class="row"><label style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0 16px;min-height:48px;border-radius:10px;background:var(--ctl);font-weight:600">📷 Hacer una foto o elegir imágenes<input type="file" id="xFiles" multiple accept="image/*" hidden></label><span id="xFn" class="muted"></span></div>';
+ h+='<p style="margin:10px 0 4px"><b>Fotos</b> <span class="muted">(del enunciado y de tu solución)</span></p>'+picker('x');
  h+='<p style="margin:10px 0 4px"><b>O escríbelo</b></p><textarea id="xText" rows="4" placeholder="Enunciado y, si quieres que lo corrija, tu solución…">'+esc(x.txt)+'</textarea><div class="row">'+micBtn('xText')+'</div>'+(isMath(x.sid)?mtb('xText'):'');
- h+='<div class="row" style="margin-top:10px"><button class="main" data-a="xgo" style="flex:1;min-height:52px">'+(x.mode==='corrige'?'Corregir':x.mode==='guia'?'Empezar a resolverlo juntos':'Resolver paso a paso')+'</button>'+(x.read?'<button data-a="xclear">Otro ejercicio</button>':'')+'</div><div id="xSt" style="margin-top:8px"></div>';
+ h+='<div class="row" style="margin-top:10px"><button class="main" data-a="xgo" style="flex:1;min-height:52px">'+(x.mode==='corrige'?'Corregir':x.mode==='guia'?'Empezar a resolverlo juntos':'Resolver paso a paso')+'</button>'+'</div><div id="xSt" style="margin-top:8px"></div>';
  h+='<div id="xOut">'+xOutHtml()+'</div>';
  return h+'</div></details>';
 }
@@ -1729,12 +1730,13 @@ function xOutHtml(){
   if(x.chat.length)h+='<textarea id="xIn" rows="2" placeholder="Escribe tu siguiente paso o tu duda…" style="margin-top:8px"></textarea><div class="row">'+micBtn('xIn')+(isMath(x.sid)?'':'')+'<span class="sp"></span><button data-a="xsay" data-v="Dame otra pista, por favor.">Otra pista</button><button data-a="xsay" data-v="Enséñame ya la solución completa, paso a paso.">Ver la solución</button><button class="main" data-a="xsend">Enviar</button></div>'+(isMath(x.sid)?mtb('xIn'):'')+'<div id="xSt2"></div>';
  }
  if(r||x.chat.length>1)h+='<div class="row" style="margin-top:10px"><button class="main" data-a="xsim">🎲 Ponme 2 ejercicios parecidos</button>'+(x.mode!=='guia'?'<button data-a="xtoguia">Guíame para hacerlo yo</button>':'')+'</div>';
+ h+='<div class="row" style="margin-top:8px"><button data-a="xclear">↺ Otro ejercicio</button></div>';
  return h;
 }
 function xRefresh(){var e=$('xOut');if(e){e.innerHTML=xOutHtml();mathIn(e);}var b=document.querySelector('[data-a="xgo"]');if(b)b.textContent=V.x.mode==='corrige'?'Corregir':V.x.mode==='guia'?'Empezar a resolverlo juntos':'Resolver paso a paso';}
 function xGo(){
  var x=xs();x.sid=$('xSid').value;x.txt=$('xText').value.trim();
- var files=[].slice.call($('xFiles').files||[]).filter(function(f){return/^image\//.test(f.type);});
+ var files=PICS.x.map(function(p){return p.f;});
  if(!files.length&&!x.txt){var m=$('xSt');m.className='fb no';m.textContent='Haz una foto al ejercicio o escríbelo.';return;}
  x.res=null;x.chat=[];
  run('xSt',files.length?'Leyendo el ejercicio':'Trabajando en el ejercicio',function(o){
@@ -1898,6 +1900,52 @@ function instHtml(){
 }
 var _aj=ajustesHtml;ajustesHtml=function(){var h=_aj(),i=instHtml();if(!window.claude&&!st.key)h=h.replace('<details style="padding:8px 12px"><summary class="muted">Usar la app fuera de Claude','<details style="padding:8px 12px" open><summary class="muted">Usar la app fuera de Claude');return i?h.replace('<p style="margin:8px 0 6px"><b>Recorrido de bienvenida</b></p>',i+'<p style="margin:8px 0 6px"><b>Recorrido de bienvenida</b></p>'):h;};
 ACT.install=function(){if(!INST)return;INST.prompt();INST.userChoice.then(function(){INST=null;if(st.tab==='hoy')rHoy();}).catch(function(){});};
+
+// ================= 1.01.00: HACER FOTO DIRECTAMENTE =================
+// Selector de fotos con cámara: varias páginas, miniaturas, ordenar y borrar. 'a' = Añadir apuntes, 'x' = Ejercicio.
+var PICS={a:[],x:[]},PDOCS=[];
+var DOC_ACCEPT='.pdf,.docx,.txt,.md,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+function pkClear(k){(PICS[k]||[]).forEach(function(p){try{URL.revokeObjectURL(p.u);}catch(e){}});PICS[k]=[];if(k==='a')PDOCS=[];}
+var PK_BTN='display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:0 16px;min-height:52px;border-radius:12px;font-weight:600;';
+function picker(k){
+ var many=PICS[k].length,h='<div class="row" style="margin-top:4px">';
+ h+='<label style="'+PK_BTN+'background:var(--acc);color:var(--on-c);flex:1 1 180px">📷 '+(many?'Otra página':'Hacer foto')+'<input type="file" accept="image/*" capture="environment" hidden class="pkIn" data-pk="'+k+'" aria-label="Hacer una foto con la cámara"></label>';
+ h+='<label style="'+PK_BTN+'background:var(--ctl);flex:1 1 180px">🖼 '+(k==='a'?'Galería o archivos':'Elegir de la galería')+'<input type="file" multiple accept="image/*'+(k==='a'?','+DOC_ACCEPT:'')+'" hidden class="pkIn" data-pk="'+k+'" aria-label="Elegir fotos'+(k==='a'?' o archivos':'')+'"></label>';
+ return h+'</div><div id="pk_'+k+'">'+pkList(k)+'</div>';
+}
+function pkList(k){
+ var L=PICS[k],h='';
+ if(L.length){
+  h+='<div style="display:flex;gap:10px;overflow-x:auto;padding:8px 2px 4px">'+L.map(function(p,i){return'<div style="flex:none;width:104px;text-align:center"><div style="position:relative"><img src="'+p.u+'" alt="Página '+(i+1)+'" style="width:104px;height:136px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block;background:var(--ctl)"><span style="position:absolute;top:4px;left:4px;background:var(--ctl-on);color:var(--ctl-on-fg);border-radius:99px;min-width:24px;height:24px;font:700 13px/24px var(--head)">'+(i+1)+'</span></div><div style="display:flex;gap:2px;justify-content:center;margin-top:4px"><button data-a="pkmv" data-v="'+k+':'+i+':-1" aria-label="Mover la página '+(i+1)+' antes"'+(i?'':' disabled')+' style="min-width:34px;min-height:34px;padding:0">←</button><button class="danger" data-a="pkdel" data-v="'+k+':'+i+'" aria-label="Quitar la página '+(i+1)+'" style="min-width:34px;min-height:34px;padding:0">✕</button><button data-a="pkmv" data-v="'+k+':'+i+':1" aria-label="Mover la página '+(i+1)+' después"'+(i<L.length-1?'':' disabled')+' style="min-width:34px;min-height:34px;padding:0">→</button></div></div>';}).join('')+'</div>';
+  h+='<p class="muted" style="margin:2px 0 0">'+L.length+(L.length===1?' foto':' fotos')+(L.length>1?' · la IA las leerá en este orden. Usa ← → para cambiarlo.':'. Si hay más páginas, pulsa «Otra página».')+'</p>';
+ }
+ if(k==='a'&&PDOCS.length)h+='<div style="margin-top:6px">'+PDOCS.map(function(f,i){return'<div class="row" style="flex-wrap:nowrap;margin:3px 0"><span style="flex:1;min-width:0;overflow-wrap:anywhere">📄 '+esc(f.name)+'</span><button class="danger" data-a="pkddel" data-v="'+i+'" aria-label="Quitar '+esc(f.name)+'" style="flex:none;min-width:40px;min-height:36px;padding:0">✕</button></div>';}).join('')+'</div>';
+ return h;
+}
+function pkRefresh(k){
+ var e=$('pk_'+k);if(e)e.innerHTML=pkList(k);
+ var cam=document.querySelector('input.pkIn[data-pk="'+k+'"][capture]');if(cam&&cam.parentNode)cam.parentNode.firstChild.textContent='📷 '+(PICS[k].length?'Otra página':'Hacer foto');
+}
+function pkAdd(k,files){
+ var n=0;files.forEach(function(f){
+  if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name||'')){PICS[k].push({f:f,u:URL.createObjectURL(f)});n++;}
+  else if(k==='a')PDOCS.push(f);
+ });
+ if(PICS[k].length>20){PICS[k].splice(20).forEach(function(p){URL.revokeObjectURL(p.u);});toast('Como mucho 20 fotos por apunte. Para más, crea otro apunte.');}
+ pkRefresh(k);
+ if(n){var e=$('pk_'+k);if(e){var sc=e.querySelector('div');if(sc)sc.scrollLeft=sc.scrollWidth;}}
+}
+document.addEventListener('change',function(ev){var t=ev.target;if(!t.classList||!t.classList.contains('pkIn'))return;var k=t.getAttribute('data-pk');pkAdd(k,[].slice.call(t.files||[]));t.value='';});
+Object.assign(ACT,{
+ pkdel:function(v){var p=v.split(':'),L=PICS[p[0]],it=L.splice(+p[1],1)[0];if(it)URL.revokeObjectURL(it.u);pkRefresh(p[0]);},
+ pkmv:function(v){var p=v.split(':'),L=PICS[p[0]],a=+p[1],b=a+(+p[2]);if(b<0||b>=L.length)return;var t=L[a];L[a]=L[b];L[b]=t;pkRefresh(p[0]);},
+ pkddel:function(v){PDOCS.splice(+v,1);pkRefresh('a');}
+});
+// limpiar al cancelar, guardar u «Otro ejercicio»
+var _acan=ACT.acancel;ACT.acancel=function(){pkClear('a');_acan();};
+var _xcl=ACT.xclear;ACT.xclear=function(){pkClear('x');_xcl();};
+var _addnote=ACT.addnote;ACT.addnote=function(){if(!V.add)pkClear('a');_addnote();};
+HELP.apuntes.s[0]='Pulsa «Añadir apuntes» y luego «📷 Hacer foto»: se abre la cámara. Haz una foto por página («Otra página» para seguir) y ordénalas o quita las que salgan mal. También puedes subir PDF, Word o texto, pegar el texto o dictarlo.';
 render();
 if(!st.tour&&prof())setTimeout(function(){if(st.tab==='hoy')rHoy();},0);
 }

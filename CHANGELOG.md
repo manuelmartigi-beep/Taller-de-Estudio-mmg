@@ -1,5 +1,12 @@
 # Historial de versiones
 
+## Versión 1.01.00 · 10 de diciembre de 2026
+- Botón «📷 Hacer foto» en Añadir apuntes: abre la cámara directamente.
+- Varias páginas seguidas («Otra página»), con miniaturas para revisar, cambiar el orden o quitar fotos antes de guardar.
+- «Galería o archivos» para mezclar fotos de la galería con PDF, Word o texto.
+- Lo mismo en Practicar → «Ejercicio de tu cuaderno».
+- Botón «Otro ejercicio» visible al terminar de corregir.
+
 ## Versión 1.00.00 · 5 de diciembre de 2026
 Primera versión.
 - Apuntes desde texto, fotos, PDF, Word o dictado. Resumen, esquema, mapa mental, diagrama, fichas, tutor y «Explícamelo».

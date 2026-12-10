@@ -1,7 +1,7 @@
 <script>
 {
 // ================= núcleo =================
-var APP_VER='1.00.00'; // súbelo junto con VERSION de sw.js
+var APP_VER='1.01.00'; // súbelo junto con VERSION de sw.js
 var $=function(id){return document.getElementById(id);};
 function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}

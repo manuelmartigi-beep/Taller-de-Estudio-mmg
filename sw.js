@@ -1,6 +1,6 @@
 // Taller de Estudio: mmg · service worker
 // Cambia VERSION en cada actualización (igual que APP_VER en index.html).
-const VERSION = '1.00.00';
+const VERSION = '1.01.00';
 const CACHE = 'taller-estudio-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './favicon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 const LIBS = /^https:\/\/(cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;

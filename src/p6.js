@@ -125,9 +125,9 @@ function xHtml(){
  h+='<p class="muted" style="margin:0 0 8px">Haz una foto al ejercicio (y a tu solución, si la tienes) o escríbelo. La IA te dice en qué paso te has equivocado, te guía sin darte la solución o te lo resuelve. Después te pone otros parecidos para practicar.</p>';
  h+='<div class="row"><label class="lbl"><span>Asignatura</span><select id="xSid">'+d.subj.map(function(s){return'<option value="'+s.id+'"'+(s.id===x.sid?' selected':'')+'>'+esc(s.name)+'</option>';}).join('')+'</select></label></div>';
  h+='<p style="margin:10px 0 6px"><b>¿Qué quieres?</b></p><div class="row">'+segB('xmode','corrige','✔ Corrige mi solución',x.mode==='corrige')+segB('xmode','guia','🧭 Guíame paso a paso',x.mode==='guia')+segB('xmode','resuelve','💡 Resuélvemelo',x.mode==='resuelve')+'</div>';
- h+='<p style="margin:10px 0 4px"><b>Fotos</b> <span class="muted">(puedes elegir varias)</span></p><div class="row"><label style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0 16px;min-height:48px;border-radius:10px;background:var(--ctl);font-weight:600">📷 Hacer una foto o elegir imágenes<input type="file" id="xFiles" multiple accept="image/*" hidden></label><span id="xFn" class="muted"></span></div>';
+ h+='<p style="margin:10px 0 4px"><b>Fotos</b> <span class="muted">(del enunciado y de tu solución)</span></p>'+picker('x');
  h+='<p style="margin:10px 0 4px"><b>O escríbelo</b></p><textarea id="xText" rows="4" placeholder="Enunciado y, si quieres que lo corrija, tu solución…">'+esc(x.txt)+'</textarea><div class="row">'+micBtn('xText')+'</div>'+(isMath(x.sid)?mtb('xText'):'');
- h+='<div class="row" style="margin-top:10px"><button class="main" data-a="xgo" style="flex:1;min-height:52px">'+(x.mode==='corrige'?'Corregir':x.mode==='guia'?'Empezar a resolverlo juntos':'Resolver paso a paso')+'</button>'+(x.read?'<button data-a="xclear">Otro ejercicio</button>':'')+'</div><div id="xSt" style="margin-top:8px"></div>';
+ h+='<div class="row" style="margin-top:10px"><button class="main" data-a="xgo" style="flex:1;min-height:52px">'+(x.mode==='corrige'?'Corregir':x.mode==='guia'?'Empezar a resolverlo juntos':'Resolver paso a paso')+'</button>'+'</div><div id="xSt" style="margin-top:8px"></div>';
  h+='<div id="xOut">'+xOutHtml()+'</div>';
  return h+'</div></details>';
 }
@@ -151,12 +151,13 @@ function xOutHtml(){
   if(x.chat.length)h+='<textarea id="xIn" rows="2" placeholder="Escribe tu siguiente paso o tu duda…" style="margin-top:8px"></textarea><div class="row">'+micBtn('xIn')+(isMath(x.sid)?'':'')+'<span class="sp"></span><button data-a="xsay" data-v="Dame otra pista, por favor.">Otra pista</button><button data-a="xsay" data-v="Enséñame ya la solución completa, paso a paso.">Ver la solución</button><button class="main" data-a="xsend">Enviar</button></div>'+(isMath(x.sid)?mtb('xIn'):'')+'<div id="xSt2"></div>';
  }
  if(r||x.chat.length>1)h+='<div class="row" style="margin-top:10px"><button class="main" data-a="xsim">🎲 Ponme 2 ejercicios parecidos</button>'+(x.mode!=='guia'?'<button data-a="xtoguia">Guíame para hacerlo yo</button>':'')+'</div>';
+ h+='<div class="row" style="margin-top:8px"><button data-a="xclear">↺ Otro ejercicio</button></div>';
  return h;
 }
 function xRefresh(){var e=$('xOut');if(e){e.innerHTML=xOutHtml();mathIn(e);}var b=document.querySelector('[data-a="xgo"]');if(b)b.textContent=V.x.mode==='corrige'?'Corregir':V.x.mode==='guia'?'Empezar a resolverlo juntos':'Resolver paso a paso';}
 function xGo(){
  var x=xs();x.sid=$('xSid').value;x.txt=$('xText').value.trim();
- var files=[].slice.call($('xFiles').files||[]).filter(function(f){return/^image\//.test(f.type);});
+ var files=PICS.x.map(function(p){return p.f;});
  if(!files.length&&!x.txt){var m=$('xSt');m.className='fb no';m.textContent='Haz una foto al ejercicio o escríbelo.';return;}
  x.res=null;x.chat=[];
  run('xSt',files.length?'Leyendo el ejercicio':'Trabajando en el ejercicio',function(o){

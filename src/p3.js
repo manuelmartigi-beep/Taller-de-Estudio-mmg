@@ -110,13 +110,14 @@ function rApuntes(){
  el.innerHTML=h;
 }
 function addHtml(){
+ if(!V.addF)pkClear('a');
  var d=D(),a=V.addF||(V.addF={sid:V.sf||(d.subj[0]&&d.subj[0].id)||'',tema:'',title:'',kind:'apuntes'});
  var temas={};d.notes.forEach(function(n){if(n.tema)temas[n.tema]=1;});
  var h='<div class="card" id="addCard"><p class="big" style="margin:0 0 8px">Añadir apuntes</p>';
  h+='<div class="row"><label class="lbl"><span>Asignatura</span><select id="aSid">'+d.subj.map(function(s){return'<option value="'+s.id+'"'+(s.id===a.sid?' selected':'')+'>'+esc(s.name)+'</option>';}).join('')+'</select></label><label class="lbl"><span>Tema (opcional)</span><input type="text" id="aTema" list="aTemas" maxlength="60" value="'+esc(a.tema)+'" placeholder="Ej.: Tema 3 · La célula"><datalist id="aTemas">'+Object.keys(temas).map(function(t){return'<option value="'+esc(t)+'">';}).join('')+'</datalist></label></div>';
  h+='<div class="row" style="margin-top:8px"><label class="lbl"><span>Título</span><input type="text" id="aTitle" maxlength="80" value="'+esc(a.title)+'" placeholder="Si lo dejas vacío, lo pone la IA"></label></div>';
  h+='<div class="row" style="margin-top:8px">'+segB('akind','apuntes','Apuntes',a.kind!=='examen')+segB('akind','examen','Examen anterior',a.kind==='examen')+'</div>';
- h+='<p style="margin:12px 0 4px"><b>1 · Sube archivos</b> <span class="muted">(fotos, PDF, Word o texto; puedes elegir varios)</span></p><input type="file" id="aFiles" multiple accept="image/*,.pdf,.docx,.txt,.md,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="Archivos de apuntes"><p class="muted" id="aFilesTxt"></p>';
+ h+='<p style="margin:12px 0 4px"><b>1 · Haz fotos o sube archivos</b> <span class="muted">(una foto por página; también PDF, Word o texto)</span></p>'+picker('a');
  h+='<p style="margin:12px 0 4px"><b>2 · O pega / escribe / dicta el texto</b></p><textarea id="aText" rows="7" placeholder="Pega aquí tus apuntes, o pulsa 🎤 Dictar para ir apuntando mientras escuchas la clase.">'+esc(a.text||'')+'</textarea><div class="row">'+micBtn('aText')+'</div>';
  h+='<p class="muted" style="margin-top:8px">Las fotos y los PDF escaneados los pasa a limpio la IA, incluidos los escritos a mano y las fórmulas. Revisa el resultado: si algo no se lee, aparecerá como [ilegible].</p>';
  h+='<div class="row" style="margin-top:10px"><button class="main" data-a="asave" style="flex:1">Guardar apuntes</button><button data-a="acancel">Cancelar</button></div><div id="aSt" class="fb" style="margin-top:8px"></div></div>';
@@ -149,7 +150,7 @@ function pdfRead(file,o){
 }
 function docxRead(file){return lib('docx').then(function(){return file.arrayBuffer();}).then(function(b){return window.mammoth.extractRawText({arrayBuffer:b});}).then(function(r){return r.value||'';});}
 function aSave(){
- var d=D(),a=V.addF,files=$('aFiles').files?[].slice.call($('aFiles').files):[];
+ var d=D(),a=V.addF,files=PICS.a.map(function(p){return p.f;}).concat(PDOCS);
  a.sid=$('aSid').value;a.tema=$('aTema').value.trim();a.title=$('aTitle').value.trim();a.text=$('aText').value;
  var typed=a.text.trim();
  if(!files.length&&!typed){var m=$('aSt');m.className='fb no';m.textContent='Sube algún archivo o escribe el texto.';return;}
