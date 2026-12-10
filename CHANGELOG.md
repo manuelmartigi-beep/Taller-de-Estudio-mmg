@@ -1,5 +1,8 @@
 # Historial de versiones
 
+## Versión 1.02.00 · 10 de diciembre de 2026
+- Nuevo icono de la app: búho con birrete sobre fondo oscuro (también en el móvil al instalarla y en la pestaña del navegador).
+
 ## Versión 1.01.00 · 10 de diciembre de 2026
 - Botón «📷 Hacer foto» en Añadir apuntes: abre la cámara directamente.
 - Varias páginas seguidas («Otra página»), con miniaturas para revisar, cambiar el orden o quitar fotos antes de guardar.

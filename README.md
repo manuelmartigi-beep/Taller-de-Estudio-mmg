@@ -1,6 +1,6 @@
 # Taller de Estudio: mmg
 
-**Versión 1.01.00**
+**Versión 1.02.00**
 
 Cuaderno de estudio con IA para ESO y Bachillerato (de 14 años en adelante). Uso personal y familiar.
 
