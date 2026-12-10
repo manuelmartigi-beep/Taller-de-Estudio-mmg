@@ -1,5 +1,12 @@
 # Historial de versiones
 
+## Versión 1.03.00 · 10 de diciembre de 2026
+- Nueva sección «🔎 Pregunta un tema» (en Hoy y en Apuntes): escribe o dicta un tema y recibe la explicación de una enciclopedia libre. No usa IA ni clave, y funciona en móvil y ordenador con internet.
+- Nivel según el curso: Vikidia (escrita para jóvenes) en 1º y 2º ESO y Wikipedia en el resto. Botones «Explícamelo más fácil» y «Más a fondo» para cambiar.
+- Leer el artículo completo, escucharlo, ver otros artículos parecidos y tus apuntes relacionados.
+- «Guardar como apunte» para hacer después fichas, resumen o preguntas.
+- Historial de temas buscados y logro «Curiosidad».
+
 ## Versión 1.02.00 · 10 de diciembre de 2026
 - Nuevo icono de la app: búho con birrete sobre fondo oscuro (también en el móvil al instalarla y en la pestaña del navegador).
 
